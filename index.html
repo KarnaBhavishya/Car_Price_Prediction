@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Car Valuation Dashboard</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #090d16 0%, #0f172a 100%);
+            --card-bg: #1e293b; /* High-contrast solid dark slate */
+            --card-border: #334155;
+            --card-border-hover: #6366f1;
+            --accent-primary: #818cf8; /* Bright indigo */
+            --accent-secondary: #22d3ee; /* Bright teal */
+            --accent-gradient: linear-gradient(135deg, #818cf8 0%, #22d3ee 100%);
+            --text-primary: #ffffff; /* Pure white for titles */
+            --text-secondary: #f1f5f9; /* Bright gray for paragraph / label text */
+            --text-muted: #cbd5e1; /* Readable gray for description and subtext */
+            --success-color: #34d399;
+            --success-gradient: linear-gradient(135deg, #064e3b 0%, #022c22 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-secondary);
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 10%, rgba(99, 102, 241, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 90%, rgba(34, 211, 238, 0.12) 0%, transparent 40%);
+            background-attachment: fixed;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px 0;
+        }
+
+        /* Header design */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .header-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(129, 140, 248, 0.4);
+            border-radius: 100px;
+            color: #a5b4fc;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 14px;
+        }
+
+        .logo-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3.2rem;
+            font-weight: 800;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+            letter-spacing: -1px;
+            filter: drop-shadow(0 2px 10px rgba(99, 102, 241, 0.4));
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto;
+            font-weight: 500;
+        }
+
+        /* Dashboard Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* High-contrast solid card background */
+        .glass-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 35px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--card-border-hover);
+            box-shadow: 0 25px 50px rgba(99, 102, 241, 0.15);
+        }
+
+        .card-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-primary);
+            border-bottom: 2px solid #334155;
+            padding-bottom: 15px;
+        }
+
+        .card-title-icon {
+            font-size: 1.6rem;
+        }
+
+        /* Form styling */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .label-val {
+            color: var(--accent-secondary);
+            font-weight: 800;
+            font-size: 0.95rem;
+        }
+
+        select, input[type="number"] {
+            width: 100%;
+            background: #0f172a; /* Deep dark background for clear contrast */
+            border: 2px solid #334155;
+            color: #ffffff; /* Highly visible white text */
+            padding: 14px 18px;
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        select option {
+            background: #0f172a;
+            color: #ffffff;
+        }
+
+        select:focus, input[type="number"]:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.25);
+            background: #090d16;
+        }
+
+        /* Synced range and numerical control */
+        .sync-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .sync-control input[type="range"] {
+            flex-grow: 1;
+            -webkit-appearance: none;
+            height: 8px;
+            border-radius: 10px;
+            background: #334155;
+            outline: none;
+        }
+
+        .sync-control input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent-secondary);
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(34, 211, 238, 0.6);
+            transition: transform 0.15s ease;
+        }
+
+        .sync-control input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.25);
+        }
+
+        .sync-control input[type="number"] {
+            width: 110px;
+            flex-shrink: 0;
+            padding: 10px 12px;
+            text-align: center;
+        }
+
+        /* Styled Submit Button */
+        .btn-predict {
+            grid-column: 1 / -1;
+            background: var(--accent-gradient);
+            color: #ffffff;
+            border: none;
+            padding: 18px;
+            border-radius: 16px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            box-shadow: 0 8px 30px rgba(99, 102, 241, 0.4);
+            margin-top: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-predict:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(99, 102, 241, 0.55);
+            filter: brightness(1.1);
+        }
+
+        /* Results Display Card */
+        .result-card {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 380px;
+            border: 2px solid #334155;
+            background: #1e293b;
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .result-card.success-glow {
+            border-color: var(--success-color);
+            background: var(--success-gradient);
+            box-shadow: 0 20px 50px rgba(16, 185, 129, 0.25);
+        }
+
+        .result-placeholder {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            padding: 20px;
+            max-width: 320px;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .price-label {
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #a7f3d0; /* Highly readable pale green */
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
+            margin-bottom: 15px;
+        }
+
+        .price-val {
+            font-family: 'Outfit', sans-serif;
+            font-size: 4rem;
+            font-weight: 800;
+            color: #ffffff; /* Bright white for primary figure */
+            line-height: 1.1;
+            margin-bottom: 12px;
+            animation: bounceIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            filter: drop-shadow(0 2px 10px rgba(16, 185, 129, 0.4));
+        }
+
+        .price-details {
+            font-size: 1.1rem;
+            color: #e2e8f0;
+            font-weight: 600;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .car-summary-badge {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 10px 24px;
+            border-radius: 100px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Spinner Animations */
+        .spinner {
+            border: 4px solid rgba(34, 211, 238, 0.1);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border-left-color: var(--accent-secondary);
+            animation: spin 0.8s cubic-bezier(0.5, 0.1, 0.1, 0.9) infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            50% {
+                opacity: 0.9;
+                transform: scale(1.05);
+            }
+            70% {
+                transform: scale(0.98);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Dashboard Header -->
+        <header>
+            <div class="header-badge">AI Valuation Engine</div>
+            <div class="logo-title">Car Valuation Dashboard</div>
+            <div class="subtitle">Calculate dynamic resale market valuations using our optimized XGBoost prediction model</div>
+        </header>
+
+        <div class="dashboard-grid">
+            <!-- Left Panel: Input Specifications Form -->
+            <div class="glass-card">
+                <div class="card-title">
+                    <span class="card-title-icon">⚙️</span>
+                    <span>Vehicle Specifications</span>
+                </div>
+                
+                <form id="valuationForm">
+                    <div class="form-grid">
+                        
+                        <!-- Present Price -->
+                        <div class="form-group full-width">
+                            <label for="present_price_range">
+                                <span>Original Ex-Showroom Price</span>
+                                <span><span class="label-val" id="present_price_val">5.0</span> Lakhs</span>
+                            </label>
+                            <div class="sync-control">
+                                <input type="range" id="present_price_range" min="0.3" max="50.0" step="0.1" value="5.0">
+                                <input type="number" id="present_price" min="0.3" max="100.0" step="0.1" value="5.0">
+                            </div>
+                        </div>
+
+                        <!-- Kilometers Driven -->
+                        <div class="form-group full-width">
+                            <label for="kms_driven_range">
+                                <span>Kilometers Driven</span>
+                                <span><span class="label-val" id="kms_driven_val">20,000</span> km</span>
+                            </label>
+                            <div class="sync-control">
+                                <input type="range" id="kms_driven_range" min="500" max="200000" step="500" value="20000">
+                                <input type="number" id="kms_driven" min="0" max="1000000" step="100" value="20000">
+                            </div>
+                        </div>
+
+                        <!-- Year of Manufacture -->
+                        <div class="form-group">
+                            <label for="year">Year of Manufacture</label>
+                            <select id="year" required>
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+
+                        <!-- Fuel Type -->
+                        <div class="form-group">
+                            <label for="fuel_type">Fuel Type</label>
+                            <select id="fuel_type" required>
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+
+                        <!-- Transmission -->
+                        <div class="form-group">
+                            <label for="transmission">Transmission</label>
+                            <select id="transmission" required>
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+
+                        <!-- Seller Type -->
+                        <div class="form-group">
+                            <label for="seller_type">Seller Type</label>
+                            <select id="seller_type" required>
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+
+                        <!-- Previous Owners -->
+                        <div class="form-group">
+                            <label for="owner">Previous Owners</label>
+                            <select id="owner" required>
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn-predict">
+                            <span>⚡ Estimate Resale Value</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Right Panel: Valuation Output Card -->
+            <div class="glass-card result-card" id="resultContainer">
+                <div class="result-placeholder">
+                    Enter the vehicle's parameters and click "Estimate Resale Value" to run AI model prediction.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Frontend Script -->
+    <script>
+        // Synchronized range sliders and numerical inputs
+        function setupSyncedInput(rangeId, numberId, labelValId, formattingFn) {
+            const range = document.getElementById(rangeId);
+            const num = document.getElementById(numberId);
+            const labelVal = document.getElementById(labelValId);
+
+            function updateAll(value) {
+                range.value = value;
+                num.value = value;
+                if (labelVal) {
+                    labelVal.textContent = formattingFn ? formattingFn(value) : value;
+                }
+            }
+
+            range.addEventListener('input', (e) => updateAll(e.target.value));
+            num.addEventListener('input', (e) => {
+                if (e.target.value !== '') {
+                    updateAll(e.target.value);
+                }
+            });
+        }
+
+        // Setup syncing on load
+        setupSyncedInput('present_price_range', 'present_price', 'present_price_val', (val) => parseFloat(val).toFixed(1));
+        setupSyncedInput('kms_driven_range', 'kms_driven', 'kms_driven_val', (val) => parseInt(val).toLocaleString());
+
+        // Fetch initialization parameters on load
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const res = await fetch('/api/options');
+                const config = await res.json();
+
+                // Populate dynamic categories dropdowns
+                const categories = config.categories;
+                
+                // Years (newest to oldest)
+                const yearSel = document.getElementById('year');
+                categories.Years.forEach(year => {
+                    const opt = document.createElement('option');
+                    opt.value = year;
+                    opt.textContent = year;
+                    yearSel.appendChild(opt);
+                });
+
+                // Fuel types
+                const fuelSel = document.getElementById('fuel_type');
+                categories.Fuel_Type.forEach(fuel => {
+                    const opt = document.createElement('option');
+                    opt.value = fuel;
+                    opt.textContent = fuel;
+                    fuelSel.appendChild(opt);
+                });
+
+                // Transmission
+                const transSel = document.getElementById('transmission');
+                categories.Transmission.forEach(trans => {
+                    const opt = document.createElement('option');
+                    opt.value = trans;
+                    opt.textContent = trans;
+                    transSel.appendChild(opt);
+                });
+
+                // Seller
+                const sellerSel = document.getElementById('seller_type');
+                categories.Seller_Type.forEach(seller => {
+                    const opt = document.createElement('option');
+                    opt.value = seller;
+                    opt.textContent = seller;
+                    sellerSel.appendChild(opt);
+                });
+
+                // Owner
+                const ownerSel = document.getElementById('owner');
+                categories.Owner.forEach(owner => {
+                    const opt = document.createElement('option');
+                    opt.value = owner;
+                    opt.textContent = owner === 0 ? 'First Owner (0)' : `${owner} Previous`;
+                    ownerSel.appendChild(opt);
+                });
+
+                // Populate Default Values
+                const defaults = config.defaults;
+                document.getElementById('present_price_range').value = defaults.Present_Price;
+                document.getElementById('present_price').value = defaults.Present_Price;
+                document.getElementById('present_price_val').textContent = defaults.Present_Price.toFixed(1);
+
+                document.getElementById('kms_driven_range').value = defaults.Kms_Driven;
+                document.getElementById('kms_driven').value = defaults.Kms_Driven;
+                document.getElementById('kms_driven_val').textContent = defaults.Kms_Driven.toLocaleString();
+
+                yearSel.value = defaults.Year;
+                fuelSel.value = defaults.Fuel_Type;
+                transSel.value = defaults.Transmission;
+                sellerSel.value = defaults.Seller_Type;
+                ownerSel.value = defaults.Owner;
+
+            } catch (err) {
+                console.error("Failed to load options from backend API", err);
+            }
+        });
+
+        // Form Submit predictive event
+        document.getElementById('valuationForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const resultContainer = document.getElementById('resultContainer');
+            resultContainer.classList.remove('success-glow');
+
+            // Show loading spinner
+            resultContainer.innerHTML = `
+                <div class="spinner"></div>
+                <div style="font-weight:700; color:var(--accent-secondary); font-size:1.1rem;">Estimating Valuation...</div>
+            `;
+
+            // Prepare payload
+            const payload = {
+                Present_Price: parseFloat(document.getElementById('present_price').value),
+                Kms_Driven: parseFloat(document.getElementById('kms_driven').value),
+                Year: parseInt(document.getElementById('year').value),
+                Fuel_Type: document.getElementById('fuel_type').value,
+                Transmission: document.getElementById('transmission').value,
+                Seller_Type: document.getElementById('seller_type').value,
+                Owner: parseInt(document.getElementById('owner').value)
+            };
+
+            try {
+                const res = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await res.json();
+                if (data.success) {
+                    const priceInLakhs = data.prediction;
+                    const priceInRupees = priceInLakhs * 100000;
+                    
+                    // Conversions
+                    const usdVal = (priceInRupees / 83.5); // Mock conversion rate
+
+                    const inrFormatter = new Intl.NumberFormat('en-IN', {
+                        style: 'currency',
+                        currency: 'INR',
+                        maximumFractionDigits: 0
+                    });
+
+                    const usdFormatter = new Intl.NumberFormat('en-US', {
+                        style: 'currency',
+                        currency: 'USD',
+                        maximumFractionDigits: 0
+                    });
+
+                    resultContainer.classList.add('success-glow');
+                    resultContainer.innerHTML = `
+                        <div class="price-label">Estimated Valuation</div>
+                        <div class="price-val">${priceInLakhs.toFixed(2)} Lakhs</div>
+                        <div class="price-details">
+                            Approx. ${inrFormatter.format(priceInRupees)} INR<br>
+                            Approx. ${usdFormatter.format(usdVal)} USD
+                        </div>
+                        <div class="car-summary-badge">
+                            <span>✨</span>
+                            <span>${payload.Year} (${payload.Fuel_Type})</span>
+                        </div>
+                    `;
+                } else {
+                    resultContainer.innerHTML = `
+                        <div style="color:#ef4444; font-weight:800; font-size:1.2rem; margin-bottom:10px;">⚠️ Prediction Failed</div>
+                        <div style="font-size:1rem; color:#f1f5f9; font-weight:600;">${data.error}</div>
+                    `;
+                }
+            } catch (err) {
+                resultContainer.innerHTML = `
+                    <div style="color:#ef4444; font-weight:800; font-size:1.2rem; margin-bottom:10px;">⚠️ Connection Error</div>
+                    <div style="font-size:1rem; color:#f1f5f9; font-weight:600;">${err.message}</div>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>
